@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MediaVault — Media Downloader</title>
+  <meta name="description" content="Download videos, audio, and images from any platform locally. No ads, no limits." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+
+<!-- ─────── HEADER ─────── -->
+<header class="site-header">
+  <div class="header-inner">
+    <div class="logo">
+      <span class="logo-icon">⬇</span>
+      <span class="logo-text">Media<em>Vault</em></span>
+    </div>
+    <nav class="header-nav">
+      <button class="nav-btn active" data-tab="single" id="tab-single">Single URL</button>
+      <button class="nav-btn" data-tab="batch" id="tab-batch">Batch</button>
+      <button class="nav-btn" data-tab="queue" id="tab-queue">Queue <span class="badge" id="queue-badge">0</span></button>
+    </nav>
+  </div>
+</header>
+
+<!-- ─────── HERO / MAIN ─────── -->
+<main class="main">
+
+  <!-- ══════ SINGLE URL PANEL ══════ -->
+  <section class="panel" id="panel-single">
+
+    <div class="panel-hero">
+      <h1 class="hero-title">Download <em>Anything</em></h1>
+      <p class="hero-sub">YouTube · Vimeo · TikTok · Twitter · SoundCloud · and 1000+ more sites</p>
+    </div>
+
+    <!-- URL Input -->
+    <div class="url-card" id="url-card">
+      <div class="url-input-wrap">
+        <span class="url-icon">🔗</span>
+        <input
+          type="url"
+          id="url-input"
+          class="url-input"
+          placeholder="Paste a URL to get started..."
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <button class="btn btn-fetch" id="btn-fetch">
+          <span id="fetch-label">Fetch Info</span>
+          <svg class="spinner hidden" id="fetch-spinner" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="30 60"/>
+          </svg>
+        </button>
+        <button class="btn btn-ghost btn-paste" id="btn-paste" title="Paste from clipboard">📋</button>
+      </div>
+      <div class="url-error hidden" id="url-error"></div>
+    </div>
+
+    <!-- Info Card (revealed after fetch) -->
+    <div class="info-card hidden" id="info-card">
+      <div class="info-main">
+        <div class="thumb-wrap">
+          <img id="info-thumb" src="" alt="Thumbnail" class="thumb-img" />
+          <span class="thumb-badge" id="info-platform"></span>
+        </div>
+        <div class="info-meta">
+          <h2 class="info-title" id="info-title"></h2>
+          <div class="info-details">
+            <span id="info-uploader"></span>
+            <span class="dot">·</span>
+            <span id="info-duration"></span>
+          </div>
+          <p class="info-desc" id="info-desc"></p>
+        </div>
+      </div>
+
+      <!-- Download Options -->
+      <div class="options-row">
+        <!-- Mode Toggle -->
+        <div class="option-group">
+          <label class="option-label">Mode</label>
+          <div class="mode-toggle" id="mode-toggle">
+            <button class="mode-btn active" data-mode="video">🎬 Video</button>
+            <button class="mode-btn" data-mode="audio">🎵 Audio</button>
+            <button class="mode-btn" data-mode="image">🖼 Image</button>
+          </div>
+        </div>
+
+        <!-- Quality (Video) -->
+        <div class="option-group" id="quality-group">
+          <label class="option-label">Quality</label>
+          <select class="select-input" id="quality-select">
+            <option value="best">Best Available</option>
+            <option value="1080">1080p</option>
+            <option value="720">720p</option>
+            <option value="480">480p</option>
+            <option value="360">360p</option>
+          </select>
+        </div>
+
+        <!-- Audio Format -->
+        <div class="option-group hidden" id="audio-group">
+          <label class="option-label">Format</label>
+          <select class="select-input" id="audio-format-select">
+            <option value="mp3">MP3</option>
+            <option value="m4a">M4A</option>
+            <option value="opus">Opus</option>
+          </select>
+        </div>
+
+        <!-- Custom filename -->
+        <div class="option-group">
+          <label class="option-label">Save as (optional)</label>
+          <input type="text" class="text-input" id="custom-filename" placeholder="my-video" />
+        </div>
+      </div>
+
+      <!-- Format Details -->
+      <div class="formats-section" id="formats-section">
+        <button class="formats-toggle" id="formats-toggle">Show all formats ▾</button>
+        <div class="formats-list hidden" id="formats-list"></div>
+      </div>
+
+      <!-- Download Button -->
+      <div class="download-bar">
+        <button class="btn btn-download" id="btn-download">
+          ⬇ Download
+        </button>
+        <button class="btn btn-ghost btn-clear" id="btn-clear">✕ Clear</button>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ══════ BATCH PANEL ══════ -->
+  <section class="panel hidden" id="panel-batch">
+    <div class="panel-hero">
+      <h1 class="hero-title">Batch <em>Download</em></h1>
+      <p class="hero-sub">Paste up to 10 URLs — one per line</p>
+    </div>
+
+    <div class="url-card">
+      <textarea
+        class="batch-textarea"
+        id="batch-textarea"
+        placeholder="https://youtube.com/watch?v=...&#10;https://vimeo.com/...&#10;https://soundcloud.com/..."
+        rows="8"
+      ></textarea>
+
+      <div class="options-row">
+        <div class="option-group">
+          <label class="option-label">Mode</label>
+          <div class="mode-toggle" id="batch-mode-toggle">
+            <button class="mode-btn active" data-mode="video">🎬 Video</button>
+            <button class="mode-btn" data-mode="audio">🎵 Audio</button>
+          </div>
+        </div>
+        <div class="option-group">
+          <label class="option-label">Quality</label>
+          <select class="select-input" id="batch-quality">
+            <option value="best">Best</option>
+            <option value="1080">1080p</option>
+            <option value="720">720p</option>
+            <option value="480">480p</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="download-bar">
+        <button class="btn btn-download" id="btn-batch-download">⬇ Download All</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════ QUEUE PANEL ══════ -->
+  <section class="panel hidden" id="panel-queue">
+    <div class="panel-hero">
+      <h1 class="hero-title">Download <em>Queue</em></h1>
+      <p class="hero-sub">Track all your active and completed downloads</p>
+    </div>
+
+    <div class="queue-list" id="queue-list">
+      <div class="empty-state" id="queue-empty">
+        <span class="empty-icon">📭</span>
+        <p>No downloads yet. Start one from the Single URL tab.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ─────── TOAST ─────── -->
+<div class="toast-container" id="toast-container"></div>
+
+<script src="/static/js/app.js"></script>
+</body>
+</html>
